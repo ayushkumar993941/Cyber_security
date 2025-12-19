@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusGuard | Cyber Security Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#00ff9d',
+                        secondary: '#1a1a2e',
+                        dark: '#0f0f1a',
+                        light: '#f4f4f9',
+                        accent: '#ff2d75',
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
+                    },
+                    animation: {
+                        'blink': 'blink 1s infinite',
+                    },
+                    keyframes: {
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer components {
+            .btn {
+                @apply px-6 py-3 rounded-full font-semibold transition-all duration-300;
+            }
+            .btn-primary {
+                @apply bg-primary text-dark border-2 border-primary hover:bg-transparent hover:text-primary;
+            }
+            .btn-secondary {
+                @apply bg-transparent text-primary border-2 border-primary hover:bg-primary hover:text-dark;
+            }
+            .nav-link {
+                @apply text-light hover:text-primary transition-colors duration-300 relative after:content-[''] after:absolute after:left-0 after:-bottom-1 after:w-0 after:h-0.5 after:bg-primary after:transition-all after:duration-300 hover:after:w-full;
+            }
+            .terminal {
+                @apply bg-opacity-80 bg-[#0f0f1a] rounded-xl overflow-hidden my-8 text-left shadow-lg;
+            }
+            .terminal-header {
+                @apply bg-gray-800 px-4 py-2 flex gap-2;
+            }
+            .terminal-button {
+                @apply w-3 h-3 rounded-full;
+            }
+            .terminal-body {
+                @apply p-6 font-mono min-h-[120px] flex items-center justify-center;
+            }
+            .cursor-blink {
+                @apply animate-blink;
+            }
+            .service-card {
+                @apply bg-white bg-opacity-5 rounded-xl p-8 transition-all duration-300 hover:transform hover:-translate-y-2.5 hover:shadow-lg hover:shadow-primary/10 relative overflow-hidden z-10;
+            }
+            .service-card::before {
+                @apply content-[''] absolute top-0 left-0 w-full h-full bg-gradient-to-br from-primary/10 to-blue-400/10 opacity-0 transition-opacity duration-300 -z-10;
+            }
+            .service-card:hover::before {
+                @apply opacity-100;
+            }
+            .timeline-item {
+                @apply py-4 relative w-1/2 box-border;
+            }
+            .timeline-content {
+                @apply p-6 bg-white bg-opacity-5 rounded-lg transition-all duration-300 hover:transform hover:-translate-y-1 hover:shadow-lg;
+            }
+            .form-group input,
+            .form-group textarea {
+                @apply w-full p-4 bg-white bg-opacity-5 border border-white border-opacity-10 rounded-lg text-light text-base transition-all duration-300 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20;
+            }
+            .form-group textarea {
+                @apply min-h-[150px];
+            }
+            .social-link {
+                @apply flex items-center justify-center w-10 h-10 rounded-full bg-white bg-opacity-5 text-light text-xl transition-all duration-300 hover:bg-primary hover:text-dark hover:transform hover:-translate-y-1;
+            }
+            .cursor {
+                @apply w-2.5 h-2.5 bg-primary rounded-full fixed pointer-events-none z-50 transition-transform duration-200 ease-out mix-blend-difference;
+            }
+            .cursor-follower {
+                @apply w-7 h-7 rounded-full border-2 border-primary fixed pointer-events-none z-40 transition-transform duration-300 ease-out mix-blend-difference;
+            }
+            .cursor-hover {
+                @apply transform scale-150 bg-opacity-50;
+            }
+            .cursor-follower-hover {
+                @apply transform scale-80 bg-primary bg-opacity-20;
+            }
+            @media (max-width: 992px) {
+                .timeline-item {
+                    @apply w-full pl-[70px] pr-0 text-left;
+                }
+                .timeline-item:nth-child(even) {
+                    @apply left-0;
+                }
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark text-light overflow-x-hidden relative min-h-screen">
+    <!-- Matrix Background -->
+    <canvas id="matrix" class="fixed top-0 left-0 w-full h-full -z-10"></canvas>
+    
+    <!-- Cursor -->
+    <div class="cursor opacity-0"></div>
+    <div class="cursor-follower opacity-0"></div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full z-50 py-6 px-[5%] bg-dark/80 backdrop-blur-md">
+        <nav class="flex justify-between items-center max-w-[1200px] mx-auto">
+            <div class="text-3xl font-bold text-light">Nexus<span class="text-primary">Guard</span></div>
+            <div class="flex items-center gap-8">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#why-us" class="nav-link">Why Us</a>
+                <a href="#contact" class="btn btn-primary">Get Protected</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center text-center px-4 pt-24 pb-16 relative">
+        <div class="max-w-4xl mx-auto z-10">
+            <h1 class="text-5xl md:text-7xl font-bold mb-8 bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent relative inline-block">
+                <span class="glitch" data-text="Securing the Digital World">Securing the Digital World</span>
+            </h1>
+            
+            <div class="bg-opacity-80 bg-dark rounded-xl overflow-hidden my-8 text-left shadow-lg max-w-3xl mx-auto">
+                <div class="bg-gray-800 px-4 py-2 flex gap-2">
+                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                </div>
+                <div class="p-6 font-mono min-h-[120px] flex items-center justify-center">
+                    <p id="typing-text" class="text-light"></p>
+                    <span class="animate-blink">|</span>
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4 mt-8">
+                <a href="#contact" class="btn btn-primary">Get Protected</a>
+                <a href="#services" class="btn btn-secondary">Our Services</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 px-4 bg-secondary">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-12">
+                About <span class="text-primary">Us</span>
+            </h2>
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="lg:w-1/2">
+                    <p class="text-lg text-gray-300 mb-8 leading-relaxed">
+                        We are a team of elite cybersecurity experts dedicated to protecting your digital assets from evolving threats in the cyber landscape.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-12">
+                        <div class="text-center">
+                            <div class="text-4xl font-bold text-primary mb-2" data-count="1000">0</div>
+                            <div class="text-gray-400">Protected Clients</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-4xl font-bold text-primary mb-2" data-count="99.9">0<small class="text-2xl">%</small></div>
+                            <div class="text-gray-400">Uptime</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-4xl font-bold text-primary mb-2">24/<span data-count="7">0</span></div>
+                            <div class="text-gray-400">Monitoring</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:w-1/2 flex justify-center">
+                    <div class="relative w-80 h-80 md:w-96 md:h-96 flex items-center justify-center">
+                        <div class="absolute w-full h-full rounded-full bg-gradient-conic from-primary via-blue-400 to-purple-500 animate-spin [--tw-bg-opacity:0.3]">
+                            <div class="absolute inset-2 bg-secondary rounded-full"></div>
+                        </div>
+                        <div class="relative z-10 w-[90%] h-[90%] bg-secondary rounded-full flex items-center justify-center">
+                            <div class="w-4/5 h-4/5 rounded-full bg-gradient-to-br from-primary/10 to-blue-400/10 flex items-center justify-center">
+                                <div class="text-center p-6">
+                                    <i class="fas fa-shield-alt text-6xl text-primary mb-4"></i>
+                                    <h3 class="text-xl font-bold text-light">Cyber Security</h3>
+                                    <p class="text-gray-400">Experts</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 px-4 bg-dark">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4">
+                Our <span class="text-primary">Services</span>
+            </h2>
+            <p class="text-center text-gray-400 max-w-3xl mx-auto mb-16">
+                Comprehensive cybersecurity solutions tailored to protect your digital assets from evolving threats.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service Card 1 -->
+                <div class="service-card group">
+                    <div class="w-16 h-16 mb-6 bg-gradient-to-br from-primary/20 to-blue-400/20 rounded-xl flex items-center justify-center text-2xl text-primary">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Penetration Testing</h3>
+                    <p class="text-gray-400 mb-6">
+                        Identify vulnerabilities before hackers do with our comprehensive penetration testing services.
+                    </p>
+                    <a href="#" class="inline-flex items-center text-primary font-medium group-hover:translate-x-2 transition-transform duration-300">
+                        Learn more <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- Service Card 2 -->
+                <div class="service-card group">
+                    <div class="w-16 h-16 mb-6 bg-gradient-to-br from-primary/20 to-blue-400/20 rounded-xl flex items-center justify-center text-2xl text-primary">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Data Encryption</h3>
+                    <p class="text-gray-400 mb-6">
+                        Secure your sensitive data with military-grade encryption solutions tailored to your needs.
+                    </p>
+                    <a href="#" class="inline-flex items-center text-primary font-medium group-hover:translate-x-2 transition-transform duration-300">
+                        Learn more <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- Service Card 3 -->
+                <div class="service-card group">
+                    <div class="w-16 h-16 mb-6 bg-gradient-to-br from-primary/20 to-blue-400/20 rounded-xl flex items-center justify-center text-2xl text-primary">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">24/7 Monitoring</h3>
+                    <p class="text-gray-400 mb-6">
+                        Round-the-clock monitoring to detect and respond to threats in real-time.
+                    </p>
+                    <a href="#" class="inline-flex items-center text-primary font-medium group-hover:translate-x-2 transition-transform duration-300">
+                        Learn more <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Us Section -->
+    <section id="why-us" class="py-20 px-4 bg-secondary">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4">
+                Why <span class="text-primary">Choose Us</span>
+            </h2>
+            <p class="text-center text-gray-400 max-w-3xl mx-auto mb-16">
+                We go beyond standard security measures to provide comprehensive protection for your digital assets.
+            </p>
+            
+            <div class="relative max-w-4xl mx-auto">
+                <!-- Timeline line -->
+                <div class="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-blue-400 to-purple-500 -ml-px"></div>
+                
+                <!-- Timeline Item 1 -->
+                <div class="relative mb-16">
+                    <div class="absolute left-1/2 -ml-4 w-8 h-8 rounded-full bg-primary flex items-center justify-center z-10">
+                        <i class="fas fa-users text-dark"></i>
+                    </div>
+                    <div class="ml-0 md:ml-1/2 pl-8 md:pl-16 pr-4 py-4">
+                        <div class="p-6 bg-white/5 rounded-lg backdrop-blur-sm hover:shadow-lg transition-all duration-300">
+                            <h3 class="text-xl font-bold text-primary mb-2">Expert Team</h3>
+                            <p class="text-gray-400">Our team consists of certified cybersecurity professionals with years of experience in protecting businesses from digital threats.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline Item 2 -->
+                <div class="relative mb-16">
+                    <div class="absolute right-1/2 -mr-4 w-8 h-8 rounded-full bg-primary flex items-center justify-center z-10">
+                        <i class="fas fa-microchip text-dark"></i>
+                    </div>
+                    <div class="mr-0 md:mr-1/2 pr-8 md:pr-16 pl-4 py-4 text-right">
+                        <div class="p-6 bg-white/5 rounded-lg backdrop-blur-sm hover:shadow-lg transition-all duration-300">
+                            <h3 class="text-xl font-bold text-primary mb-2">Cutting-Edge Technology</h3>
+                            <p class="text-gray-400">We leverage the latest tools and technologies to keep your data secure and stay ahead of emerging threats.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline Item 3 -->
+                <div class="relative">
+                    <div class="absolute left-1/2 -ml-4 w-8 h-8 rounded-full bg-primary flex items-center justify-center z-10">
+                        <i class="fas fa-headset text-dark"></i>
+                    </div>
+                    <div class="ml-0 md:ml-1/2 pl-8 md:pl-16 pr-4 py-4">
+                        <div class="p-6 bg-white/5 rounded-lg backdrop-blur-sm hover:shadow-lg transition-all duration-300">
+                            <h3 class="text-xl font-bold text-primary mb-2">24/7 Support</h3>
+                            <p class="text-gray-400">Our security experts are always available around the clock to assist you with any concerns or incidents.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 px-4 bg-dark">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4">
+                Get In <span class="text-primary">Touch</span>
+            </h2>
+            <p class="text-center text-gray-400 max-w-2xl mx-auto mb-12">
+                Have questions or ready to secure your digital assets? Contact our team today for a free consultation.
+            </p>
+            
+            <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-8 md:p-12 shadow-xl">
+                <form class="space-y-6">
+                    <div class="form-group">
+                        <input type="text" placeholder="Your Name" class="w-full p-4 bg-white/5 border border-white/10 rounded-lg text-light text-base transition-all duration-300 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" placeholder="Your Email" class="w-full p-4 bg-white/5 border border-white/10 rounded-lg text-light text-base transition-all duration-300 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea placeholder="Your Message" class="w-full p-4 bg-white/5 border border-white/10 rounded-lg text-light text-base transition-all duration-300 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 min-h-[150px]" required></textarea>
+                    </div>
+                    <button type="submit" class="w-full btn btn-primary py-4 text-lg font-semibold">
+                        Send Message
+                    </button>
+                </form>
+                
+                <div class="mt-12 pt-8 border-t border-white/10">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xl">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold mb-1">Location</h4>
+                                <p class="text-gray-400">123 Cyber Street, Tech City</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xl">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold mb-1">Email</h4>
+                                <a href="mailto:contact@nexusguard.com" class="text-gray-400 hover:text-primary transition-colors">contact@nexusguard.com</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xl">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold mb-1">Phone</h4>
+                                <a href="tel:+1234567890" class="text-gray-400 hover:text-primary transition-colors">+1 (234) 567-890</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-secondary py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- About -->
+                <div class="lg:col-span-2">
+                    <h3 class="text-2xl font-bold text-light mb-4">Nexus<span class="text-primary">Guard</span></h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Securing your digital future with cutting-edge cybersecurity solutions. Our team of experts is dedicated to protecting your business from evolving cyber threats.
+                    </p>
+                    <div class="flex space-x-4 mt-6">
+                        <a href="#" class="social-link">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-github"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-semibold text-light mb-6 relative pb-2 after:absolute after:bottom-0 after:left-0 after:w-12 after:h-0.5 after:bg-primary">
+                        Quick Links
+                    </h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-400 hover:text-primary transition-colors duration-300 flex items-center">
+                            <i class="fas fa-chevron-right text-xs text-primary mr-2"></i> Home
+                        </a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-primary transition-colors duration-300 flex items-center">
+                            <i class="fas fa-chevron-right text-xs text-primary mr-2"></i> About Us
+                        </a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-primary transition-colors duration-300 flex items-center">
+                            <i class="fas fa-chevron-right text-xs text-primary mr-2"></i> Services
+                        </a></li>
+                        <li><a href="#why-us" class="text-gray-400 hover:text-primary transition-colors duration-300 flex items-center">
+                            <i class="fas fa-chevron-right text-xs text-primary mr-2"></i> Why Choose Us
+                        </a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-primary transition-colors duration-300 flex items-center">
+                            <i class="fas fa-chevron-right text-xs text-primary mr-2"></i> Contact
+                        </a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="text-lg font-semibold text-light mb-6 relative pb-2 after:absolute after:bottom-0 after:left-0 after:w-12 after:h-0.5 after:bg-primary">
+                        Contact Us
+                    </h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3 flex-shrink-0">
+                                <i class="fas fa-map-marker-alt text-sm"></i>
+                            </div>
+                            <span class="text-gray-400">123 Cyber Street, Tech City, TC 12345</span>
+                        </li>
+                        <li class="flex items-center">
+                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3 flex-shrink-0">
+                                <i class="fas fa-envelope text-sm"></i>
+                            </div>
+                            <a href="mailto:contact@nexusguard.com" class="text-gray-400 hover:text-primary transition-colors duration-300">contact@nexusguard.com</a>
+                        </li>
+                        <li class="flex items-center">
+                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3 flex-shrink-0">
+                                <i class="fas fa-phone-alt text-sm"></i>
+                            </div>
+                            <a href="tel:+1234567890" class="text-gray-400 hover:text-primary transition-colors duration-300">+1 (234) 567-890</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="border-t border-white/10 pt-8 mt-12">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-500 text-sm text-center md:text-left mb-4 md:mb-0">
+                        &copy; 2025 NexusGuard. All rights reserved.
+                    </p>
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-gray-500 hover:text-primary transition-colors duration-300 text-sm">Privacy Policy</a>
+                        <a href="#" class="text-gray-500 hover:text-primary transition-colors duration-300 text-sm">Terms of Service</a>
+                        <a href="#" class="text-gray-500 hover:text-primary transition-colors duration-300 text-sm">Sitemap</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
